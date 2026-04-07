@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home To-Do Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8; --surface: #fffdf8; --border: #e0d8cc; --text: #1a1714;
+    --muted: #8c8070; --accent: #c84b2f; --accent-light: #f5e8e4;
+    --done-bg: #eef5ee; --done-text: #4a7c4a;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07); --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.025) 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; z-index: 0; }
+  header { position: relative; z-index: 1; padding: 40px 40px 28px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .header-left h1 { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 42px); font-weight: 700; letter-spacing: -0.5px; line-height: 1; }
+  .header-left p { margin-top: 6px; color: var(--muted); font-size: 14px; font-weight: 300; }
+  .stats { display: flex; gap: 24px; align-items: center; }
+  .stat { text-align: right; }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+  .progress-bar-wrap { position: relative; z-index: 1; height: 4px; background: var(--border); }
+  .progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.5s ease; }
+  .board { position: relative; z-index: 1; display: flex; gap: 0; overflow-x: auto; padding: 32px 40px 48px; min-height: calc(100vh - 120px); align-items: flex-start; }
+  .board::-webkit-scrollbar { height: 6px; }
+  .board::-webkit-scrollbar-track { background: transparent; }
+  .board::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .column { flex: 0 0 280px; position: relative; }
+  .column + .column { border-left: 1px solid var(--border); padding-left: 28px; margin-left: 28px; }
+  .col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--text); }
+  .col-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .col-count { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; color: var(--muted); background: var(--border); padding: 2px 8px; border-radius: 20px; }
+  .col-done-count { font-size: 11px; color: var(--done-text); margin-bottom: 10px; font-weight: 300; min-height: 16px; }
+  .tasks { display: flex; flex-direction: column; gap: 8px; }
+  .task { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s ease; box-shadow: var(--shadow); user-select: none; -webkit-tap-highlight-color: transparent; }
+  .task:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+  .task:active { transform: translateY(0); }
+  .task.done { background: var(--done-bg); border-color: #c8dfc8; opacity: 0.7; }
+  .task.done .task-name { text-decoration: line-through; color: var(--done-text); }
+  .checkbox { width: 18px; height: 18px; border: 1.5px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; background: white; }
+  .task.done .checkbox { background: var(--done-text); border-color: var(--done-text); }
+  .checkbox svg { opacity: 0; transition: opacity 0.15s ease; }
+  .task.done .checkbox svg { opacity: 1; }
+  .task-name { font-size: 13.5px; font-weight: 400; line-height: 1.35; flex: 1; transition: color 0.15s ease; }
+  @media (max-width: 600px) {
+    header { padding: 24px 20px 20px; }
+    .board { flex-direction: column; padding: 20px 16px 40px; overflow-x: visible; gap: 24px; }
+    .column { flex: none; width: 100%; }
+    .column + .column { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 24px; margin-left: 0; }
+  }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .task.popping { animation: pop 0.2s ease; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <h1>🏡 Home To-Do</h1>
+    <p>Updated April 2026 · Tap any task to check it off</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-number" id="done-count">0</div><div class="stat-label">Done</div></div>
+    <div class="stat"><div class="stat-number" id="total-count">0</div><div class="stat-label">Total</div></div>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+<div class="board" id="board"></div>
+<script>
+const SECTIONS=[{emoji:"📞",name:"Phone Calls",tasks:["Call structural engineer","Call dentist (Conner)","Call plumber","Call about water heater / A/C","Apple payment"]},{emoji:"💻",name:"Computer / Admin",tasks:["Enfinit","Abatement","Grant (Larry)","Kids' passports","Michelle shirt","Home insurance list","Update Firepass","Cap One / Xbox placement 3/10","Kids' taxes","Order groceries","Prep pool","Schedule inspection"]},{emoji:"🏦",name:"Out / Errands",tasks:["Conner Bank","Conner DL","Shred documents","Goodwill drop-off","Readers","Buckles","Meds (test)"]},{emoji:"🌿",name:"Yard Plan",tasks:["Trees","Garden","Flowers","Awning"]},{emoji:"🏠",name:"Inside",tasks:["Pillow","Rabbit","Cords / vacuum","Range hood","Cabinets","Drawers","Val's present","Mom's Mother's Day","Hang chime","Caulk bathroom","Move out"]},{emoji:"🌲",name:"Outside",tasks:["Windows","Screens","Gutters","Window screens","Weed back","Weed front","Retain wall","Little sidewalk","Powerwash","Concrete cracks","Hole in basement"]},{emoji:"🛒",name:"Ace Hardware",tasks:["Dog food","Stain (rabbit)","16x25 filters","Tree bags","Window cleaner","Mulch","Screws","2x4s","Metal blade","HD","Pavers"]}];
+function getState(){try{return JSON.parse(localStorage.getItem('home-todo-state')||'{}')}catch{return{}}}
+function saveState(s){localStorage.setItem('home-todo-state',JSON.stringify(s))}
+function updateStats(){const total=document.querySelectorAll('.task').length;const done=document.querySelectorAll('.task.done').length;document.getElementById('done-count').textContent=done;document.getElementById('total-count').textContent=total;document.getElementById('progress-bar').style.width=total?(done/total*100)+'%':'0%';document.querySelectorAll('.column').forEach(col=>{const t=col.querySelectorAll('.task').length;const d=col.querySelectorAll('.task.done').length;col.querySelector('.col-done-count').textContent=d>0?d+' of '+t+' done':''})}
+function buildBoard(){const board=document.getElementById('board');const state=getState();SECTIONS.forEach(section=>{const col=document.createElement('div');col.className='column';col.innerHTML='<div class="col-header"><div class="col-title"><span>'+section.emoji+'</span>'+section.name+'</div><span class="col-count">'+section.tasks.length+'</span></div><div class="col-done-count"></div><div class="tasks"></div>';const tasksList=col.querySelector('.tasks');section.tasks.forEach(taskName=>{const key=section.name+'::'+taskName;const isDone=!!state[key];const task=document.createElement('div');task.className='task'+(isDone?' done':'');task.innerHTML='<div class="checkbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="task-name">'+taskName+'</span>';task.addEventListener('click',()=>{const s=getState();s[key]=!s[key];saveState(s);task.classList.toggle('done',!!s[key]);task.classList.add('popping');setTimeout(()=>task.classList.remove('popping'),200);updateStats()});tasksList.appendChild(task)});board.appendChild(col)});updateStats()}
+buildBoard();
+</script>
+</body>
+</html>
