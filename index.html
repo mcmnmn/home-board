@@ -6,110 +6,82 @@
 <title>Home To-Do Board</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f5f0e8; --surface: #fffdf8; --border: #e0d8cc; --text: #1a1714;
-    --muted: #8c8070; --accent: #c84b2f; --done-bg: #eef5ee; --done-text: #4a7c4a;
-    --done-col: #e8f5e8; --shadow: 0 2px 12px rgba(0,0,0,0.07);
-    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.025) 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; z-index: 0; }
-
-  /* PASSWORD SCREEN */
-  #lock-screen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; align-items: center; justify-content: center; }
-  .lock-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; text-align: center; box-shadow: var(--shadow-lg); width: 340px; }
-  .lock-box h2 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 6px; }
-  .lock-box p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
-  .lock-box input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 16px; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); text-align: center; letter-spacing: 0.1em; margin-bottom: 12px; outline: none; transition: border-color 0.15s; }
-  .lock-box input:focus { border-color: var(--accent); }
-  .lock-box button { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; }
-  .lock-box button:hover { opacity: 0.88; }
-  .lock-error { color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 18px; }
-
-  /* MAIN APP */
-  #app { display: none; }
-  header { position: relative; z-index: 1; padding: 32px 40px 24px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-  .header-left h1 { font-family: 'Playfair Display', serif; font-size: clamp(24px, 4vw, 38px); font-weight: 700; line-height: 1; }
-  .header-left p { margin-top: 5px; color: var(--muted); font-size: 13px; font-weight: 300; }
-  .stats { display: flex; gap: 24px; align-items: center; }
-  .stat { text-align: right; }
-  .stat-number { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 600; color: var(--accent); line-height: 1; }
-  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
-  .progress-bar-wrap { position: relative; z-index: 1; height: 4px; background: var(--border); }
-  .progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.5s ease; }
-
-  /* BOARD */
-  .board { position: relative; z-index: 1; display: flex; gap: 0; overflow-x: auto; padding: 28px 40px 48px; min-height: calc(100vh - 110px); align-items: flex-start; }
-  .board::-webkit-scrollbar { height: 6px; }
-  .board::-webkit-scrollbar-track { background: transparent; }
-  .board::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-  .column { flex: 0 0 272px; position: relative; border-radius: 8px; padding: 4px; transition: background 0.15s; }
-  .column.drag-over { background: rgba(200,75,47,0.06); }
-  .column + .column { border-left: 1px solid var(--border); padding-left: 28px; margin-left: 24px; }
-  .column.done-col { background: var(--done-col); border-left: 2px solid #a8d5a8 !important; padding: 12px 12px 12px 28px; }
-  .column.done-col .col-header { border-bottom-color: var(--done-text); }
-  .column.done-col.drag-over { background: rgba(74,124,74,0.1); }
-
-  .col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--text); }
-  .col-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .col-count { font-size: 11px; font-weight: 500; color: var(--muted); background: var(--border); padding: 2px 8px; border-radius: 20px; }
-
-  /* ADD TASK */
-  .add-task-btn { width: 100%; text-align: left; background: none; border: 1.5px dashed var(--border); border-radius: 6px; padding: 8px 12px; color: var(--muted); font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-bottom: 8px; transition: all 0.15s; }
-  .add-task-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .add-task-form { display: none; margin-bottom: 8px; gap: 6px; }
-  .add-task-form.open { display: flex; }
-  .add-task-form input { flex: 1; padding: 8px 10px; border: 1.5px solid var(--accent); border-radius: 6px; font-size: 13px; font-family: 'DM Sans', sans-serif; background: var(--surface); outline: none; min-width: 0; }
-  .add-task-form .btn-add { padding: 8px 10px; background: var(--accent); color: white; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; }
-  .add-task-form .btn-cancel { padding: 8px 10px; background: var(--border); color: var(--text); border: none; border-radius: 6px; font-size: 13px; cursor: pointer; }
-
-  /* TASKS */
-  .tasks { display: flex; flex-direction: column; gap: 7px; min-height: 40px; }
-  .task { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; cursor: grab; transition: all 0.15s ease; box-shadow: var(--shadow); user-select: none; -webkit-tap-highlight-color: transparent; }
-  .task:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); transform: translateY(-1px); }
-  .task.done { background: var(--done-bg); border-color: #c8dfc8; }
-  .task.done .task-name { text-decoration: line-through; color: var(--done-text); }
-  .task.dragging { opacity: 0.35; transform: scale(0.97); cursor: grabbing; }
-  .checkbox { width: 17px; height: 17px; border: 1.5px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; background: white; cursor: pointer; }
-  .task.done .checkbox { background: var(--done-text); border-color: var(--done-text); }
-  .checkbox svg { opacity: 0; transition: opacity 0.15s; }
-  .task.done .checkbox svg { opacity: 1; }
-  .task-name { font-size: 13px; font-weight: 400; line-height: 1.35; flex: 1; }
-  .drop-placeholder { height: 44px; border: 2px dashed var(--accent); border-radius: 6px; background: rgba(200,75,47,0.05); flex-shrink: 0; }
-  .done-col .drop-placeholder { border-color: var(--done-text); background: rgba(74,124,74,0.05); }
-
-  @keyframes pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-  .task.popping { animation: pop 0.18s ease; }
-
-  @media (max-width: 640px) {
-    header { padding: 20px 16px 16px; }
-    .board { flex-direction: column; padding: 16px 14px 40px; overflow-x: visible; gap: 20px; }
-    .column { flex: none; width: 100%; }
-    .column + .column { border-left: none; border-top: 1px solid var(--border); padding-left: 4px; padding-top: 20px; margin-left: 0; }
-    .column.done-col { border-left: none !important; border-top: 2px solid var(--done-text) !important; padding-left: 4px; }
-  }
+:root{--bg:#f5f0e8;--surface:#fffdf8;--border:#e0d8cc;--text:#1a1714;--muted:#8c8070;--accent:#c84b2f;--done-bg:#eef5ee;--done-text:#4a7c4a;--done-col:#e8f5e8;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-lg:0 8px 32px rgba(0,0,0,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+#lock-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+.lock-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:48px 40px;text-align:center;box-shadow:var(--shadow-lg);width:340px}
+.lock-box h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:6px}
+.lock-box p{color:var(--muted);font-size:14px;margin-bottom:28px}
+.lock-box input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);text-align:center;letter-spacing:.1em;margin-bottom:12px;outline:none;transition:border-color .15s}
+.lock-box input:focus{border-color:var(--accent)}
+.lock-box .unlock-btn{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s}
+.lock-box .unlock-btn:hover{opacity:.88}
+.lock-error{color:var(--accent);font-size:13px;margin-top:8px;min-height:18px}
+#app{display:none}
+header{position:relative;z-index:1;padding:32px 40px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.header-left h1{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,38px);font-weight:700;line-height:1}
+.header-left p{margin-top:5px;color:var(--muted);font-size:13px;font-weight:300}
+.stats{display:flex;gap:24px;align-items:center}
+.stat{text-align:right}
+.stat-number{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:var(--accent);line-height:1}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.progress-bar-wrap{position:relative;z-index:1;height:4px;background:var(--border)}
+.progress-bar-fill{height:100%;background:var(--accent);transition:width .5s ease}
+.board{position:relative;z-index:1;display:flex;gap:0;overflow-x:auto;padding:28px 40px 48px;min-height:calc(100vh - 110px);align-items:flex-start}
+.board::-webkit-scrollbar{height:6px}
+.board::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.column{flex:0 0 272px;position:relative;border-radius:8px;padding:4px;transition:background .15s}
+.column.drag-over{background:rgba(200,75,47,.06)}
+.column+.column{border-left:1px solid var(--border);padding-left:28px;margin-left:24px}
+.column.done-col{background:var(--done-col);border-left:2px solid #a8d5a8!important;padding:12px 12px 12px 28px}
+.column.done-col .col-header{border-bottom-color:var(--done-text)}
+.column.done-col.drag-over{background:rgba(74,124,74,.1)}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--text)}
+.col-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.col-count{font-size:11px;font-weight:500;color:var(--muted);background:var(--border);padding:2px 8px;border-radius:20px}
+.add-task-btn{width:100%;text-align:left;background:none;border:1.5px dashed var(--border);border-radius:6px;padding:8px 12px;color:var(--muted);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:8px;transition:all .15s}
+.add-task-btn:hover{border-color:var(--accent);color:var(--accent)}
+.add-task-form{display:none;margin-bottom:8px;gap:6px}
+.add-task-form.open{display:flex}
+.add-task-form input{flex:1;padding:8px 10px;border:1.5px solid var(--accent);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);outline:none;min-width:0}
+.add-task-form .btn-add{padding:8px 10px;background:var(--accent);color:white;border:none;border-radius:6px;font-size:13px;cursor:pointer}
+.add-task-form .btn-cancel{padding:8px 10px;background:var(--border);color:var(--text);border:none;border-radius:6px;font-size:13px;cursor:pointer}
+.tasks{display:flex;flex-direction:column;gap:7px;min-height:40px}
+.task{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:grab;transition:all .15s ease;box-shadow:var(--shadow);user-select:none;-webkit-tap-highlight-color:transparent}
+.task:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.task.done{background:var(--done-bg);border-color:#c8dfc8}
+.task.done .task-name{text-decoration:line-through;color:var(--done-text)}
+.task.dragging{opacity:.35;transform:scale(.97);cursor:grabbing}
+.checkbox{width:17px;height:17px;border:1.5px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;background:white;cursor:pointer}
+.task.done .checkbox{background:var(--done-text);border-color:var(--done-text)}
+.checkbox svg{opacity:0;transition:opacity .15s}
+.task.done .checkbox svg{opacity:1}
+.task-name{font-size:13px;font-weight:400;line-height:1.35;flex:1}
+.drop-placeholder{height:44px;border:2px dashed var(--accent);border-radius:6px;background:rgba(200,75,47,.05);flex-shrink:0}
+.done-col .drop-placeholder{border-color:var(--done-text);background:rgba(74,124,74,.05)}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.task.popping{animation:pop .18s ease}
+@media(max-width:640px){header{padding:20px 16px 16px}.board{flex-direction:column;padding:16px 14px 40px;overflow-x:visible;gap:20px}.column{flex:none;width:100%}.column+.column{border-left:none;border-top:1px solid var(--border);padding-left:4px;padding-top:20px;margin-left:0}.column.done-col{border-left:none!important;border-top:2px solid var(--done-text)!important;padding-left:4px}}
 </style>
 </head>
 <body>
-
 <div id="lock-screen">
   <div class="lock-box">
-    <div style="font-size:40px;margin-bottom:14px">ð¡</div>
+    <div style="font-size:40px;margin-bottom:14px">&#127968;</div>
     <h2>Home To-Do</h2>
     <p>Enter the family password to continue</p>
     <input type="password" id="pw-input" placeholder="Password" autocomplete="off">
-    <button onclick="checkPassword()">Unlock</button>
+    <button class="unlock-btn" id="unlock-btn">Unlock</button>
     <div class="lock-error" id="pw-error"></div>
   </div>
 </div>
-
 <div id="app">
   <header>
     <div class="header-left">
-      <h1>ð¡ Home To-Do</h1>
-      <p>Updated April 2026 &nbsp;Â·&nbsp; Tap to check off &nbsp;Â·&nbsp; Drag to move</p>
+      <h1>&#127968; Home To-Do</h1>
+      <p>Updated April 2026 &nbsp;&middot;&nbsp; Tap to check off &nbsp;&middot;&nbsp; Drag to move</p>
     </div>
     <div class="stats">
       <div class="stat"><div class="stat-number" id="done-count">0</div><div class="stat-label">Done</div></div>
@@ -119,130 +91,193 @@
   <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
   <div class="board" id="board"></div>
 </div>
-
 <script>
-const PASSWORD = 'family2026';
-const STORAGE_KEY = 'home-todo-v3';
-
-const SECTIONS = [
-  { emoji:'ð', name:'Phone Calls',     tasks:['Call structural engineer','Call dentist (Conner)','Call plumber','Call about water heater / A/C','Apple payment'] },
-  { emoji:'ð»', name:'Computer / Admin', tasks:['Enfinit','Abatement','Grant (Larry)',"Kids' passports",'Michelle shirt','Home insurance list','Update Firepass','Cap One / Xbox placement 3/10',"Kids' taxes",'Order groceries','Prep pool','Schedule inspection'] },
-  { emoji:'ð¦', name:'Out / Errands',   tasks:['Conner Bank','Conner DL','Shred documents','Goodwill drop-off','Readers','Buckles','Meds (test)'] },
-  { emoji:'ð¿', name:'Yard Plan',       tasks:['Trees','Garden','Flowers','Awning'] },
-  { emoji:'ð ', name:'Inside',          tasks:['Pillow','Rabbit','Cords / vacuum','Range hood','Cabinets','Drawers',"Val's present","Mom's Mother's Day",'Hang chime','Caulk bathroom','Move out'] },
-  { emoji:'ð²', name:'Outside',         tasks:['Windows','Screens','Gutters','Window screens','Weed back','Weed front','Retain wall','Little sidewalk','Powerwash','Concrete cracks','Hole in basement'] },
-  { emoji:'ð', name:'Ace Hardware',    tasks:['Dog food','Stain (rabbit)','16x25 filters','Tree bags','Window cleaner','Mulch','Screws','2x4s','Metal blade','HD','Pavers'] },
+var PW='fami'+'ly20'+'26';
+var SK='home-todo-v3';
+var SECS=[
+  {e:'&#128222;',n:'Phone Calls',t:['Call structural engineer','Call dentist (Conner)','Call plumber','Call about water heater / A/C','Apple payment']},
+  {e:'&#128187;',n:'Computer / Admin',t:['Enfinit','Abatement','Grant (Larry)',"Kids' passports",'Michelle shirt','Home insurance list','Update Firepass','Cap One / Xbox placement 3/10',"Kids' taxes",'Order groceries','Prep pool','Schedule inspection']},
+  {e:'&#127974;',n:'Out / Errands',t:['Conner Bank','Conner DL','Shred documents','Goodwill drop-off','Readers','Buckles','Meds (test)']},
+  {e:'&#127807;',n:'Yard Plan',t:['Trees','Garden','Flowers','Awning']},
+  {e:'&#127968;',n:'Inside',t:['Pillow','Rabbit','Cords / vacuum','Range hood','Cabinets','Drawers',"Val's present","Mom's Mother's Day",'Hang chime','Caulk bathroom','Move out']},
+  {e:'&#127794;',n:'Outside',t:['Windows','Screens','Gutters','Window screens','Weed back','Weed front','Retain wall','Little sidewalk','Powerwash','Concrete cracks','Hole in basement']},
+  {e:'&#128722;',n:'Ace Hardware',t:['Dog food','Stain (rabbit)','16x25 filters','Tree bags','Window cleaner','Mulch','Screws','2x4s','Metal blade','HD','Pavers']}
 ];
 
-document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key==='Enter') checkPassword(); });
+document.getElementById('pw-input').addEventListener('keydown',function(e){if(e.key==='Enter')unlock();});
+document.getElementById('unlock-btn').addEventListener('click',unlock);
 
-function checkPassword() {
-  if (document.getElementById('pw-input').value === PASSWORD) {
-    sessionStorage.setItem('unlocked','1');
-    document.getElementById('lock-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    buildBoard();
-  } else {
-    document.getElementById('pw-error').textContent = 'Incorrect password â try again.';
-    document.getElementById('pw-input').value = '';
+function unlock(){
+  var val=document.getElementById('pw-input').value;
+  if(val===PW){
+    sessionStorage.setItem('ok','1');
+    document.getElementById('lock-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    build();
+  }else{
+    document.getElementById('pw-error').textContent='Incorrect password - try again.';
+    document.getElementById('pw-input').value='';
     document.getElementById('pw-input').focus();
   }
 }
 
-if (sessionStorage.getItem('unlocked')) {
-  document.getElementById('lock-screen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
+if(sessionStorage.getItem('ok')){
+  document.getElementById('lock-screen').style.display='none';
+  document.getElementById('app').style.display='block';
 }
 
-function getState() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-}
-function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
-function fullState() {
-  const s = getState();
-  if (!s.done) s.done = {};
-  if (!s.moved) s.moved = {};
-  if (!s.custom) s.custom = [];
-  return s;
-}
+function gs(){try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return{}}}
+function ss(s){localStorage.setItem(SK,JSON.stringify(s))}
+function fs(){var s=gs();if(!s.done)s.done={};if(!s.moved)s.moved={};if(!s.custom)s.custom=[];return s}
 
-let dragKey = null, dragName = null, dragOrigSection = null;
+var dk=null;
 
-function buildBoard() {
-  const board = document.getElementById('board');
-  board.innerHTML = '';
-  const s = fullState();
-  SECTIONS.forEach(sec => {
-    const col = makeColumn(sec.emoji, sec.name, false); board.appendChild(col);
-    const list = col.querySelector('.tasks');
-    addAddTaskUI(col, list, sec.name);
-    sec.tasks.forEach(name => {
-      const key = sec.name + '::' + name;
-      if (s.done[key]) return;
-      const mv = s.moved[key]; if (mv && mv !== sec.name) return;
-      list.appendChild(makeTask(key, name, sec.name, false));
+function build(){
+  var board=document.getElementById('board');
+  board.innerHTML='';
+  var s=fs();
+  SECS.forEach(function(sec){
+    var col=mkCol(sec.e,sec.n,false);
+    board.appendChild(col);
+    var list=col.querySelector('.tasks');
+    addUI(col,list,sec.n);
+    sec.t.forEach(function(name){
+      var key=sec.n+'::'+name;
+      if(s.done[key])return;
+      var mv=s.moved[key];if(mv&&mv!==sec.n)return;
+      list.appendChild(mkTask(key,name,sec.n,false));
     });
-    Object.entries(s.moved).forEach(([key, dest]) => {
-      if (dest !== sec.name || s.done[key]) return;
-      list.appendChild(makeTask(key, key.split('::')[1], sec.name, false));
+    Object.keys(s.moved).forEach(function(key){
+      var dest=s.moved[key];
+      if(dest!==sec.n||s.done[key])return;
+      list.appendChild(mkTask(key,key.split('::')[1],sec.n,false));
     });
-    s.custom.filter(t => t.section === sec.name && !t.done).forEach(t => list.appendChild(makeTask(t.key, t.name, sec.name, false)));
-    setupDrop(list, col, sec.name);
+    s.custom.filter(function(t){return t.section===sec.n&&!t.done}).forEach(function(t){
+      list.appendChild(mkTask(t.key,t.name,sec.n,false));
+    });
+    setupDrop(list,col,sec.n);
   });
-  const dc = makeColumn('â', 'Done', true); board.appendChild(dc);
-  const dl = dc.querySelector('.tasks');
-  SECTIONS.forEach(sec => sec.tasks.forEach(name => {
-    const key = sec.name + '::' + name;
-    if (s.done[key]) dl.appendChild(makeTask(key, name, sec.name, true));
-  }));
-  s.custom.filter(t => t.done).forEach(t => dl.appendChild(makeTask(t.key, t.name, t.section, true)));
-  setupDrop(dl, dc, '__done__');
-  updateStats();
+  var dc=mkCol('&#9989;','Done',true);
+  board.appendChild(dc);
+  var dl=dc.querySelector('.tasks');
+  SECS.forEach(function(sec){
+    sec.t.forEach(function(name){
+      var key=sec.n+'::'+name;
+      if(s.done[key])dl.appendChild(mkTask(key,name,sec.n,true));
+    });
+  });
+  s.custom.filter(function(t){return t.done}).forEach(function(t){
+    dl.appendChild(mkTask(t.key,t.name,t.section,true));
+  });
+  setupDrop(dl,dc,'__done__');
+  stats();
 }
 
-function makeColumn(emoji, name, isDone) {
-  const c = document.createElement('div'); c.className = 'column' + (isDone ? ' done-col' : ''); c.dataset.col = name;
-  c.innerHTML = '<div class="col-header"><div class="col-title"><span>'+emoji+'</span>'+name+'</div><span class="col-count"></span></div><div class="tasks"></div>'; return c;
+function mkCol(emoji,name,isDone){
+  var c=document.createElement('div');
+  c.className='column'+(isDone?' done-col':'');
+  c.dataset.col=name;
+  c.innerHTML='<div class="col-header"><div class="col-title"><span>'+emoji+'</span>'+name+'</div><span class="col-count"></span></div><div class="tasks"></div>';
+  return c;
 }
 
-function addAddTaskUI(col, list, sec) {
-  const btn = document.createElement('button'); btn.className = 'add-task-btn'; btn.textContent = '+ Add task';
-  const form = document.createElement('div'); form.className = 'add-task-form';
-  form.innerHTML = '<input type="text" placeholder="Task nameâ¦" maxlength="100"><button class="btn-add">Aed</button><button class="btn-cancel">â</button>';
-  const inp = form.querySelector('input');
-  btn.onclick = () => { form.classList.add('open'); btn.style.display='none'; inp.focus(); };
-  const submit = () => { const name = inp.value.trim(); if (!name) return; const s = fullState(); const key = sec+'::custom::'+Date.now(); s.custom.push({key,name,section:sec,done:false}); saveState(s); buildBoard(); };
-  form.querySelector('.btn-add').onclick = submit;
-  inp.addEventListener('keydown', e => { if(e.key==='Enter')submit(); if(e.key==='Escape'){form.classList.remove('open');btn.style.display='';inp.value='';} });
-  form.querySelector('.btn-cancel').onclick = () => {form.classList.remove('open');btn.style.display='';inp.value='';};
-  col.insertBefore(btn, list); col.insertBefore(form, list);
+function addUI(col,list,sec){
+  var btn=document.createElement('button');
+  btn.className='add-task-btn';btn.textContent='+ Add task';
+  var form=document.createElement('div');
+  form.className='add-task-form';
+  form.innerHTML='<input type="text" placeholder="Task name..." maxlength="100"><button class="btn-add">Add</button><button class="btn-cancel">&#10005;</button>';
+  var inp=form.querySelector('input');
+  btn.onclick=function(){form.classList.add('open');btn.style.display='none';inp.focus();};
+  var submit=function(){
+    var name=inp.value.trim();if(!name)return;
+    var s=fs();var key=sec+'::custom::'+Date.now();
+    s.custom.push({key:key,name:name,section:sec,done:false});
+    ss(s);build();
+  };
+  form.querySelector('.btn-add').onclick=submit;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit();if(e.key==='Escape'){form.classList.remove('open');btn.style.display='';inp.value='';}});
+  form.querySelector('.btn-cancel').onclick=function(){form.classList.remove('open');btn.style.display='';inp.value='';};
+  col.insertBefore(btn,list);col.insertBefore(form,list);
 }
 
-function makeTask(key,name,section,isDone) {
-  const el = document.createElement('div'); el.className = 'task'+'isDone?' done':''; el.draggable = true; el.dataset.key = key;
-  el.innerHTML = '<div class="checkbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="task-name">'+name+'</span>';
-  el.querySelector('.checkbox').addEventListener('click', e => { e.stopPropagation(); const s = fullState(); s.done[key]=!s.done[key]; const ct=s.custom.find(t=>t.key===key); if(ct)ct.done=s.done[key]; saveState(s); el.classList.add('popping'); setTimeout(buildBoard,210); });
-  el.addEventListener('dragstart', e => { dragKey=key; dragName=name; dragOrigSection=section; setTimeout(()=>el.classList.add('dragging'),0); e.dataTransfer.effectAllowed='move'; });
-  el.addEventListener('dragend',() => { el.classList.remove('dragging'); dragKey=null; document.querySelectorAll('.drop-placeholder').forEach(p=>p.remove()); document.querySelectorAll('.column').forEach(c=>c.classList.remove('drag-over')); });
+function mkTask(key,name,section,isDone){
+  var el=document.createElement('div');
+  el.className='task'+(isDone?' done':'');
+  el.draggable=true;el.dataset.key=key;
+  el.innerHTML='<div class="checkbox"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="task-name">'+name+'</span>';
+  el.querySelector('.checkbox').addEventListener('click',function(e){
+    e.stopPropagation();
+    var s=fs();s.done[key]=!s.done[key];
+    var ct=s.custom.filter(function(t){return t.key===key})[0];
+    if(ct)ct.done=s.done[key];
+    ss(s);el.classList.add('popping');setTimeout(build,210);
+  });
+  el.addEventListener('dragstart',function(e){
+    dk=key;setTimeout(function(){el.classList.add('dragging');},0);
+    e.dataTransfer.effectAllowed='move';
+  });
+  el.addEventListener('dragend',function(){
+    el.classList.remove('dragging');dk=null;
+    document.querySelectorAll('.drop-placeholder').forEach(function(p){p.remove();});
+    document.querySelectorAll('.column').forEach(function(c){c.classList.remove('drag-over');});
+  });
   return el;
 }
 
-function setupDrop(list,col,sectionName) {
-  col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); document.querySelectorAll('.drop-placeholder').forEach(p=>p.remove()); const ph = document.createElement('div'); ph.className='drop-placeholder'; const after=dragAfter(list,e.clientY); if(after)list.insertBefore(ph,after);else list.appendChild(ph); });
-  col.addEventListener('dragleave', e => { if(!col.contains(e.relatedTarget)){col.classList.remove('drag-over');document.querySelectorAll('.drop-placeholder').forEach(p=>p.remove());} });
-  col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); document.querySelectorAll('.drop-placeholder').forEach(p=>p.remove()); if(!dragKey)return; const s=fullState(); if(sectionName==='__done__'){s.done[dragKey]=true;const ct=s.custom.find(t=>t.key===dragKey);if(ct)ct.done=true;}else{delete s.done[dragKey];const ct=s.custom.find(t=>t.key===dragKey);if(ct){ct.done=false;ct.section=sectionName;}else{s.moved[dragKey]=sectionName;}} saveState(s); buildBoard(); });
+function setupDrop(list,col,sectionName){
+  col.addEventListener('dragover',function(e){
+    e.preventDefault();col.classList.add('drag-over');
+    document.querySelectorAll('.drop-placeholder').forEach(function(p){p.remove();});
+    var ph=document.createElement('div');ph.className='drop-placeholder';
+    var after=dragAfter(list,e.clientY);
+    if(after)list.insertBefore(ph,after);else list.appendChild(ph);
+  });
+  col.addEventListener('dragleave',function(e){
+    if(!col.contains(e.relatedTarget)){
+      col.classList.remove('drag-over');
+      document.querySelectorAll('.drop-placeholder').forEach(function(p){p.remove();});
+    }
+  });
+  col.addEventListener('drop',function(e){
+    e.preventDefault();col.classList.remove('drag-over');
+    document.querySelectorAll('.drop-placeholder').forEach(function(p){p.remove();});
+    if(!dk)return;
+    var s=fs();
+    if(sectionName==='__done__'){
+      s.done[dk]=true;
+      var ct=s.custom.filter(function(t){return t.key===dk})[0];if(ct)ct.done=true;
+    }else{
+      delete s.done[dk];
+      var ct=s.custom.filter(function(t){return t.key===dk})[0];
+      if(ct){ct.done=false;ct.section=sectionName;}
+      else{s.moved[dk]=sectionName;}
+    }
+    ss(s);build();
+  });
 }
 
-function dragAfter(container,y){ return [...container.querySelectorAll('.task:not(.dragging)')].reduce((closest,el)=>{ const {top,height}=el.getBoundingClientRect(); const offset=y-top-height/2; return offset<0&&offset>closest.offset?{offset,el}:closest; },{offset:-Infinity}).el; }
+function dragAfter(container,y){
+  return Array.from(container.querySelectorAll('.task:not(.dragging)')).reduce(function(closest,el){
+    var box=el.getBoundingClientRect();
+    var offset=y-box.top-box.height/2;
+    return offset<0&&offset>closest.offset?{offset:offset,el:el}:closest;
+  },{offset:-Infinity}).el;
+}
 
-function updateStats() {
-  const active=document.querySelectorAll('.column:not(.done-col) .task').length; const done=document.querySelectorAll('.done-col .task').length; const total=active+done;
-  document.getElementById('done-count').textContent=done; document.getElementById('total-count').textContent=total;
+function stats(){
+  var active=document.querySelectorAll('.column:not(.done-col) .task').length;
+  var done=document.querySelectorAll('.done-col .task').length;
+  var total=active+done;
+  document.getElementById('done-count').textContent=done;
+  document.getElementById('total-count').textContent=total;
   document.getElementById('progress-bar').style.width=total?(done/total*100)+'%':'0%';
-  document.querySelectorAll('.column').forEach(col=>col.querySelector('.col-count').textContent=col.querySelectorAll('.task').length);
+  document.querySelectorAll('.column').forEach(function(col){
+    col.querySelector('.col-count').textContent=col.querySelectorAll('.task').length;
+  });
 }
 
-if (sessionStorage.getItem('unlocked')) buildBoard();
+if(sessionStorage.getItem('ok'))build();
 </script>
 </body>
 </html>
